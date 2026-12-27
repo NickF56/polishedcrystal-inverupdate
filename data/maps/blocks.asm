@@ -19,7 +19,6 @@ PokeCenter2F_BlockData:
 
 ViridianPokeCenter1F_BlockData:
 PewterPokeCenter1F_BlockData:
-Route3PokeCenter1F_BlockData:
 CeruleanPokeCenter1F_BlockData:
 VermilionPokeCenter1F_BlockData:
 Route10PokeCenter1F_BlockData:
@@ -255,6 +254,10 @@ SECTION "CherrygroveBay_BlockData", ROMX
 CherrygroveBay_BlockData:
 	INCBIN "maps/CherrygroveBay.ablk.lzp"
 
+SECTION "CherrygroveTrainTrack_BlockData", ROMX
+CherrygroveTrainTrack_BlockData:
+	INCBIN "maps/CherrygroveTrainTrack.ablk.lzp"
+
 SECTION "Route32Coast_BlockData", ROMX
 Route32Coast_BlockData:
 	INCBIN "maps/Route32Coast.ablk.lzp"
@@ -452,6 +455,11 @@ GoldenrodGameCorner_BlockData:
 SECTION "GoldenrodMagnetTrainStation_BlockData", ROMX
 GoldenrodMagnetTrainStation_BlockData:
 	INCBIN "maps/GoldenrodMagnetTrainStation.ablk.lzp"
+
+SECTION "Route3CableCarGate_BlockData", ROMX
+Route3CableCarGate_BlockData:
+MountMoonSquareCableCarGate_BlockData:
+	INCBIN "maps/CableCarGate.ablk.lzp"
 
 SECTION "DayCare_BlockData", ROMX
 DayCare_BlockData:
@@ -1241,9 +1249,9 @@ SECTION "CeladonDeptStore5F_BlockData", ROMX
 CeladonDeptStore5F_BlockData:
 	INCBIN "maps/CeladonDeptStore5F.ablk.lzp"
 
-SECTION "CeladonDeptStore6F_BlockData", ROMX
-CeladonDeptStore6F_BlockData:
-	INCBIN "maps/CeladonDeptStore6F.ablk.lzp"
+SECTION "CeladonDeptStoreRoof_BlockData", ROMX
+CeladonDeptStoreRoof_BlockData:
+	INCBIN "maps/CeladonDeptStoreRoof.ablk.lzp"
 
 SECTION "CeladonDeptStoreElevator_BlockData", ROMX
 CeladonDeptStoreElevator_BlockData:
@@ -1434,6 +1442,14 @@ SECTION "FuchsiaCity_BlockData", ROMX
 FuchsiaCity_BlockData:
 	INCBIN "maps/FuchsiaCity.ablk.lzp"
 
+SECTION "FuchsiaAquarium1F_BlockData", ROMX
+FuchsiaAquarium1F_BlockData:
+	INCBIN "maps/FuchsiaAquarium1F.ablk.lzp"
+
+SECTION "FuchsiaAquarium2F_BlockData", ROMX
+FuchsiaAquarium2F_BlockData:
+	INCBIN "maps/FuchsiaAquarium2F.ablk.lzp"
+
 SECTION "LuckyIsland_BlockData", ROMX
 LuckyIsland_BlockData:
 	INCBIN "maps/LuckyIsland.ablk.lzp"
@@ -1441,6 +1457,10 @@ LuckyIsland_BlockData:
 SECTION "LuckyIslandHidden_BlockData", ROMX
 LuckyIslandHidden_BlockData:
 	INCBIN "maps/LuckyIslandHidden.ablk.lzp"
+
+SECTION "FuchsiaFishingSpeechHouse_BlockData", ROMX
+FuchsiaFishingSpeechHouse_BlockData:
+	INCBIN "maps/FuchsiaFishingSpeechHouse.ablk.lzp"
 
 SECTION "SafariZoneWardensHome_BlockData", ROMX
 SafariZoneWardensHome_BlockData:
@@ -1465,10 +1485,16 @@ SafariZoneWest_BlockData:
 SECTION "SafariZoneHubRestHouse_BlockData", ROMX
 SafariZoneHubRestHouse_BlockData:
 SafariZoneNorthRestHouse_BlockData:
-SafariZoneEastRestHouse_BlockData:
-SafariZoneWestRestHouse1_BlockData:
-SafariZoneWestRestHouse2_BlockData:
+SafariZoneWestRestHouse_BlockData:
 	INCBIN "maps/SafariZoneRestHouse.ablk.lzp"
+
+SECTION "SafariZoneEastRestHouse_BlockData", ROMX
+SafariZoneEastRestHouse_BlockData:
+	INCBIN "maps/SafariZoneEastRestHouse.ablk.lzp"
+
+SECTION "SafariZoneWestSecretHouse_BlockData", ROMX
+SafariZoneWestSecretHouse_BlockData:
+	INCBIN "maps/SafariZoneWestSecretHouse.ablk.lzp"
 
 SECTION "UragaChannelEast_BlockData", ROMX
 UragaChannelEast_BlockData:
@@ -1666,9 +1692,13 @@ SECTION "NavelRockRoof_BlockData", ROMX
 NavelRockRoof_BlockData:
 	INCBIN "maps/NavelRockRoof.ablk.lzp"
 
-SECTION "FarawayIsland_BlockData", ROMX
-FarawayIsland_BlockData:
-	INCBIN "maps/FarawayIsland.ablk.lzp"
+SECTION "FarawayIslandNorth_BlockData", ROMX
+FarawayIslandNorth_BlockData:
+	INCBIN "maps/FarawayIslandNorth.ablk.lzp"
+
+SECTION "FarawayIslandSouth_BlockData", ROMX
+FarawayIslandSouth_BlockData:
+	INCBIN "maps/FarawayIslandSouth.ablk.lzp"
 
 SECTION "FarawayJungle_BlockData", ROMX
 FarawayJungle_BlockData:
@@ -1739,25 +1769,28 @@ SECTION "Route12South_BlockData", ROMX
 Route12South_BlockData:
 	INCBIN "maps/Route12South.ablk.lzp"
 
-SECTION "Route13East_BlockData", ROMX
-Route13East_BlockData:
-	INCBIN "maps/Route13East.ablk.lzp"
-
-SECTION "Route13West_BlockData", ROMX
-Route13West_BlockData:
-	INCBIN "maps/Route13West.ablk.lzp"
+SECTION "Route13_BlockData", ROMX
+Route13_BlockData:
+	INCBIN "maps/Route13.ablk.lzp"
 
 SECTION "Route14_BlockData", ROMX
 Route14_BlockData:
 	INCBIN "maps/Route14.ablk.lzp"
 
+SECTION "Route14LuckyIslandDual_BlockData", ROMX
+Route14LuckyIslandDual_BlockData:
+	INCBIN "maps/Route14LuckyIslandDual.ablk.lzp"
+
 SECTION "Route15_BlockData", ROMX
 Route15_BlockData:
 	INCBIN "maps/Route15.ablk.lzp"
 
+SECTION "Route16North_BlockData", ROMX
+Route16North_BlockData:
+	INCBIN "maps/Route16North.ablk.lzp"
+
 SECTION "Route16East_BlockData", ROMX
 Route16East_BlockData:
-Route16North_BlockData:
 	INCBIN "maps/Route16East.ablk.lzp"
 
 SECTION "Route16West_BlockData", ROMX

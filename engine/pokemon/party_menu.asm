@@ -355,6 +355,7 @@ BT_ConfirmPartySelection:
 BT_DisplayMenu:
 	call CopyMenuHeader
 	xor a
+	assert NO_BG_MAP_TRANSFER == 0
 	ldh [hBGMapMode], a
 	call MenuBox
 	call UpdateSprites
@@ -513,6 +514,10 @@ InitPartyMenuLayout:
 
 LoadPartyMenuGFX:
 	call LoadFontsBattleExtra
+	ld hl, GFX_StatusIcons
+	ld de, vTiles2 tile $00
+	lb bc, BANK(GFX_StatusIcons), 8 * 2
+	call DecompressRequest2bpp
 	farcall InitPartyMenuPalettes
 	jmp ClearSpriteAnims2
 
@@ -523,6 +528,7 @@ WritePartyMenuTilemap:
 	set NO_TEXT_SCROLL, [hl]
 
 	xor a
+	assert NO_BG_MAP_TRANSFER == 0
 	ldh [hBGMapMode], a
 
 	hlcoord 0, 0
@@ -531,6 +537,7 @@ WritePartyMenuTilemap:
 	rst ByteFill
 
 	call PlacePartyNicknames
+	call PlacePartyMonStatus
 
 	ld a, [wPartyMenuActionText]
 	and $f0
@@ -547,7 +554,6 @@ WritePartyMenuTilemap:
 
 	call PlacePartyMonLevel
 	call PlacePartyMonGender
-	call PlacePartyMonStatus
 
 	pop af
 	ld [wOptions1], a
@@ -622,12 +628,17 @@ PlacePartyHPBar:
 	pop hl
 	ld d, 6
 	call DrawBattleHPBar
-	ld hl, wHPPals
 	ld a, [wHPPalIndex]
-	ld c, a
-	ld b, 0
-	add hl, bc
-	call SetHPPal
+	ld hl, wPartyMon1HP
+	call GetPartyLocation
+	call GetHPPal
+	ld a, [wHPPalIndex]
+	add LOW(wHPPals)
+	ld l, a
+	adc HIGH(wHPPals)
+	sub l
+	ld h, a
+	ld [hl], d
 	farcall ApplyPartyMenuHPPals ; updates wHPPalIndex
 .skip
 	ld hl, wHPPalIndex
@@ -755,6 +766,7 @@ PlacePartyMonStatus:
 	push hl
 	call PartyMenuCheckEgg
 	jr nz, .next
+
 	push hl
 	ld a, b
 	ld bc, PARTYMON_STRUCT_LENGTH
@@ -762,8 +774,22 @@ PlacePartyMonStatus:
 	rst AddNTimes
 	ld e, l
 	ld d, h
+	call GetStatusConditionOrFaintIndex
 	pop hl
-	call PlaceStatusString
+
+	push af
+	add a
+	ld [hli], a
+	inc a
+	ld [hl], a
+	pop af
+
+	srl a
+	add 4
+	ld de, wAttrmap - wTilemap
+	add hl, de
+	ld [hld], a
+	ld [hl], a
 
 .next
 	pop hl
@@ -1353,50 +1379,31 @@ PrintPartyMenuActionText:
 
 .Text_RecoveredSomeHP:
 	; recovered @ HP!
-	text_far _RecoveredSomeHPText
-	text_end
-
+	text_farend _RecoveredSomeHPText
 .Text_CuredOfPoison:
 	; 's cured of poison.
-	text_far _CuredOfPoisonText
-	text_end
-
+	text_farend _CuredOfPoisonText
 .Text_RidOfParalysis:
 	; 's rid of paralysis.
-	text_far _RidOfParalysisText
-	text_end
-
+	text_farend _RidOfParalysisText
 .Text_BurnWasHealed:
 	; 's burn was healed.
-	text_far _BurnWasHealedText
-	text_end
-
+	text_farend _BurnWasHealedText
 .Text_Defrosted:
 	; was defrosted.
-	text_far _WasDefrostedText
-	text_end
-
+	text_farend _WasDefrostedText
 .Text_WokeUp:
 	; woke up.
-	text_far _WokeUpText
-	text_end
-
+	text_farend _WokeUpText
 .Text_HealthReturned:
 	; 's health returned.
-	text_far _HealthReturnedText
-	text_end
-
+	text_farend _HealthReturnedText
 .Text_Revitalized:
 	; is revitalized.
-	text_far _RevitalizedText
-	text_end
-
+	text_farend _RevitalizedText
 .Text_GrewToLevel:
 	; grew to level @ !@ @
-	text_far _GrewToLevelText
-	text_end
-
+	text_farend _GrewToLevelText
 .Text_CameToItsSenses:
 	; came to its senses.
-	text_far _CameToItsSensesText
-	text_end
+	text_farend _CameToItsSensesText

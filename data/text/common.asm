@@ -657,12 +657,6 @@ _OPT_PokemonChannelText::
 	text "#mon"
 	done
 
-SECTION "_PokedexShowText", ROMX
-_PokedexShowText::
-	line ""
-	text_ram wStringBuffer1
-	done
-
 ; Pokémon Music Channel / Pokémusic
 
 SECTION "_BenIntroText1", ROMX
@@ -1035,12 +1029,12 @@ _BuenaRadioMidnightText8::
 
 SECTION "_BuenaRadioMidnightText9", ROMX
 _BuenaRadioMidnightText9::
-	text "I'm outta here!"
+	line "I'm outta here!"
 	done
 
 SECTION "_BuenaRadioMidnightText10", ROMX
 _BuenaRadioMidnightText10::
-	text "…"
+	line "…"
 	done
 
 SECTION "_BuenaOffTheAirText", ROMX
@@ -2985,16 +2979,6 @@ SECTION "_OakPCText4", ROMX
 _OakPCText4::
 	text "The link to Prof."
 	line "Oak's PC closed."
-	done
-
-SECTION "_MemoryGameYeahText", ROMX
-_MemoryGameYeahText::
-	text " , yeah!"
-	done
-
-SECTION "_MemoryGameDarnText", ROMX
-_MemoryGameDarnText::
-	text "Darn…"
 	done
 
 SECTION "_StartMenuContestEndText", ROMX

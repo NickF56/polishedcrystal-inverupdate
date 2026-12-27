@@ -174,14 +174,6 @@ Special_CardFlip:
 	ld hl, _CardFlip
 	; fallthrough
 
-;Special_UnusedMemoryGame:
-;	call Special_CheckCoins
-;	ret c
-;	ld a, BANK(_MemoryGame)
-;	ld hl, _MemoryGame
-;	call Special_StartGameCornerGame
-;	ret
-
 Special_StartGameCornerGame:
 	call FarQueueScript
 	call FadeToMenu_BackupSprites
@@ -221,14 +213,10 @@ Special_CheckCoins:
 
 .NoCoinsText:
 	; You have no coins.
-	text_far _NoCoinsText
-	text_end
-
+	text_farend _NoCoinsText
 .NoCoinCaseText:
 	; You don't have a COIN CASE.
-	text_far _NoCoinCaseText
-	text_end
-
+	text_farend _NoCoinCaseText
 Special_CheckLuckyNumberShowFlag:
 	ld hl, wLuckyNumberShowFlag
 	bit LUCKYNUMBERSHOW_GAME_OVER_F, [hl]
@@ -446,7 +434,6 @@ RespawnOneOffs:
 	jr nz, .CaughtHoOh
 	eventflagreset EVENT_TIN_TOWER_ROOF_HO_OH
 	eventflagreset EVENT_FOUGHT_HO_OH
-	eventflagreset EVENT_EUSINES_HOUSE_EUSINE
 .CaughtHoOh
 
 	ld de, ENGINE_PLAYER_CAUGHT_GALARIAN_ARTICUNO

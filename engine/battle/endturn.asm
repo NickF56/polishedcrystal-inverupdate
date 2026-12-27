@@ -63,7 +63,7 @@ HandleBetweenTurnEffects:
 	; gravity
 	; terrain (dissipating, grass terrain recovery is elsewhere)
 	call HandleEndturnBlockB
-	call CheckFaint
+	call CheckFaint ; handle Moody -> Eject Pack -> switch -> hazard faint
 	ret c
 	; Things below do not exist in 7gen -- it's here to avoid some quirks
 	call HandleLeppaBerry
@@ -535,7 +535,7 @@ HandleLeechSeed:
 	pop bc
 	call SwitchTurn
 	farcall GetHPAbsorption
-	ld a, $1
+	ld a, TRANSFER_TILEMAP
 	ldh [hBGMapMode], a
 	call GetOpponentIgnorableAbility
 	cp LIQUID_OOZE
@@ -543,8 +543,7 @@ HandleLeechSeed:
 	farcall RestoreHP
 	jr .done
 .hurt
-	farcall BeginAbility
-	farcall ShowEnemyAbilityActivation
+	farcall BeginAndShowOpponentAbility
 	farcall SubtractHPFromUser
 	ld hl, SuckedUpOozeText
 	call StdBattleTextbox
@@ -574,8 +573,7 @@ HandlePoison:
 	; check if we are at full HP
 	farcall CheckFullHP
 	ret z
-	farcall BeginAbility
-	farcall ShowAbilityActivation
+	farcall BeginAndShowUserAbility
 	ld hl, RegainedHealthText
 	call DoPoisonBurnDamageAnim
 	farcall RestoreHP
@@ -694,22 +692,29 @@ HandleWrap:
 	and a
 	ret z
 
-	ld a, BATTLE_VARS_SUBSTATUS4
-	call GetBattleVar
-	bit SUBSTATUS_SUBSTITUTE, a
-	ret nz
-
 	push de
 	ld a, [de]
 	ld [wFXAnimIDLo], a
 	dec [hl]
+	ld a, [hl]
+	and %111
+	jr nz, .still_wrapped
+
+	ld [hl], a
 	ld hl, BattleText_UserWasReleasedFromStringBuffer1
 	jr z, .print_text
 
+.still_wrapped
+	push hl
 	ld a, BATTLE_VARS_SUBSTATUS3
 	call GetBattleVar
 	and 1 << SUBSTATUS_FLYING | 1 << SUBSTATUS_UNDERGROUND
 	jr nz, .skip_anim
+	ld a, BATTLE_VARS_SUBSTATUS4
+	call GetBattleVar
+	bit SUBSTATUS_SUBSTITUTE, a
+	jr nz, .skip_anim
+
 	call SwitchTurn
 	xor a
 	ld [wNumHits], a
@@ -718,10 +723,9 @@ HandleWrap:
 	call SwitchTurn
 
 .skip_anim
-	farcall GetOpponentItemAfterUnnerve
-	ld a, b
-	cp HELD_BINDING_BAND
-	jr nz, .no_binding_band
+	pop hl
+	bit 3, [hl]
+	jr z, .no_binding_band
 	call GetSixthMaxHP
 	jr .subtract_hp
 .no_binding_band

@@ -149,6 +149,7 @@ AbilityFlags:
 	abilflag SAP_SIPPER, IGNORABLE
 	abilflag PRANKSTER
 	abilflag SAND_FORCE
+	abilflag IRON_BARBS, IGNORABLE
 	abilflag FUR_COAT, IGNORABLE
 	abilflag BULLETPROOF, IGNORABLE
 	abilflag COMPETITIVE
@@ -172,7 +173,7 @@ AbilityFlags:
 	abilflag WIND_RIDER, IGNORABLE
 	abilflag CUD_CHEW
 	abilflag SHARPNESS
-	abilflag ARMOR_TAIL
+	abilflag ARMOR_TAIL, IGNORABLE
 	abilflag MINDS_EYE, IGNORABLE
 	abilflag MEGA_SOL
 	assert_table_length NUM_ABILITIES

@@ -13,12 +13,23 @@ CheckShininess:
 	and a
 	ret
 
-InitPartyMenuPalettes:
+LoadPartyMenuPalettes:
 	ld de, wBGPals1
-	ld hl, PartyMenuBGPals
-	ld c, 4 palettes
-	call LoadPalettes
-	call InitPartyMenuOBPals
+	ld hl, GenderAndExpBarPals
+	call LoadPalette_White_Col1_Col2_Black
+	assert GenderAndExpBarPals + 2 colors == HPBarInteriorPals
+rept 3
+	call LoadPalette_White_Col1_Col2_Black
+endr
+	assert HPBarInteriorPals + (3 * 2) colors == StatusIconPals
+rept 8 / 2
+	call LoadPalette_White_Col1_Col2_Black
+endr
+	assert StatusIconPals + 8 colors == EndPartyMenuPals
+	jmp InitPartyMenuOBPals
+
+InitPartyMenuPalettes:
+	call LoadPartyMenuPalettes
 	; fallthrough
 WipeAttrMap:
 	hlcoord 0, 0, wAttrmap
@@ -78,46 +89,30 @@ ApplyHPBarPals:
 	jmp FillBoxWithByte
 
 LoadSummaryStatusIconPalette:
-	xor a
 	ld de, wTempMonStatus
-	farcall GetStatusConditionIndex
-	ld hl, StatusIconPals
-	ld c, a
-	ld b, 0
-	add hl, bc
-	add hl, bc
-	ld de, wOBPals1 palette 5 color 2
-	ld bc, 1 colors
-	jmp FarCopyColorWRAM
+	ld hl, wOBPals1 palette 5 color 2
+	jr _LoadStatusIconPalette
 
 LoadPlayerStatusIconPalette:
-	ld a, [wPlayerSubStatus2]
 	ld de, wBattleMonStatus
-	farcall GetStatusConditionIndex
-	ld hl, StatusIconPals
-	ld c, a
-	ld b, 0
-	add hl, bc
-	add hl, bc
-	ld de, wBGPals1 palette PAL_BATTLE_BG_STATUS + 2
-	ld bc, 2
-	jmp FarCopyColorWRAM
+	ld hl, wBGPals1 palette PAL_BATTLE_BG_STATUS + 2
+	jr _LoadStatusIconPalette
 
 LoadEnemyStatusIconPalette:
-	ld a, [wEnemySubStatus2]
 	ld de, wEnemyMonStatus
-	farcall GetStatusConditionIndex
+	ld hl, wBGPals1 palette PAL_BATTLE_BG_STATUS + 4
+	; fallthrough
+_LoadStatusIconPalette:
+	push hl
+	farcall GetStatusConditionOrFaintIndex
+	pop de
 	ld hl, StatusIconPals
 	ld c, a
 	ld b, 0
 	add hl, bc
 	add hl, bc
-	ld de, wBGPals1 palette PAL_BATTLE_BG_STATUS + 4
 	ld bc, 2
 	jmp FarCopyColorWRAM
-
-StatusIconPals:
-INCLUDE "gfx/battle/status.pal"
 
 LoadBattleCategoryAndTypePals:
 	ld a, [wPlayerMoveStruct + MOVE_ANIM]
@@ -459,7 +454,7 @@ ApplyAttrMap:
 ApplyAttrMapVBank0::
 	ldh a, [hBGMapMode]
 	push af
-	ld a, 2
+	ld a, TRANSFER_ATTRMAP
 	ldh [hBGMapMode], a
 	call Delay2
 	pop af
@@ -928,141 +923,6 @@ else
 	jr nz, .mono_loop
 endc
 	ret
-
-LoadMapPals:
-	farcall LoadSpecialMapPalette
-	jr c, .got_pals
-
-	; Which palette group is based on whether we're outside or inside
-	ld a, [wEnvironment]
-	and 7
-	ld e, a
-	ld d, 0
-	ld hl, EnvironmentColorsPointers
-	add hl, de
-	ld e, [hl]
-	add hl, de
-
-	; Further refine by time of day
-	ld a, [wTimeOfDayPal]
-	and 3
-	add a
-	add a
-	add a
-	ld e, a
-	ld d, 0
-	add hl, de
-	ld e, l
-	ld d, h
-
-	; Switch to palettes WRAM bank
-	ldh a, [rWBK]
-	push af
-	ld a, $5
-	ldh [rWBK], a
-
-	ld hl, wBGPals1
-	ld b, 7
-.outer_loop
-	ld a, [de] ; lookup index for TilesetBGPalette
-	push de
-	push hl
-	ld l, a
-	ld h, 0
-	add hl, hl
-	add hl, hl
-	add hl, hl
-	ld de, TilesetBGPalette
-	add hl, de
-	ld e, l
-	ld d, h
-	pop hl
-	ld c, 1 palettes
-.inner_loop
-	ld a, [de]
-	inc de
-	ld [hli], a
-	dec c
-	jr nz, .inner_loop
-	pop de
-	inc de
-	dec b
-	jr nz, .outer_loop
-
-	pop af
-	ldh [rWBK], a
-
-.got_pals
-	ld hl, wPalFlags
-	bit MAP_CONNECTION_PAL_F, [hl]
-	res MAP_CONNECTION_PAL_F, [hl]
-	jr nz, .skip_clearing_obj_pals
-	farcall ClearSavedObjPals
-.skip_clearing_obj_pals
-
-	ld a, [wMapTileset]
-	cp TILESET_SNOWTOP_MOUNTAIN
-	ret z
-
-	; overcast maps have their own roof color table
-	farcall GetOvercastIndex
-	and a
-	jr z, .not_overcast
-	; Use map group to select an overcast roof palette (full table per group)
-	ld a, [wMapGroup]
-	ld hl, OvercastRoofPals
-	jr .get_roof_color
-
-.not_overcast
-	ld a, [wEnvironment]
-	cp TOWN
-	jr z, .outside
-	cp ROUTE
-	jr z, .outside
-	cp ISOLATED
-	ret nz
-.outside
-	ld a, [wMapGroup]
-	ld hl, RoofPals
-.get_roof_color
-	add a
-	add a
-	ld e, a
-	ld d, 0
-	add hl, de
-	add hl, de
-	add hl, de
-	ld de, 4
-	ld a, [wTimeOfDayPal]
-	and 3
-	cp NITE
-	jr c, .morn_day
-	jr z, .nite
-; eve
-	add hl, de
-.nite
-	add hl, de
-.morn_day
-	ld de, wBGPals1 palette PAL_BG_ROOF + 2
-	ld bc, 4
-	jmp FarCopyColorWRAM
-
-INCLUDE "data/maps/environment_colors.asm"
-
-TilesetBGPalette::
-	table_width 1 palettes
-INCLUDE "gfx/tilesets/bg_tiles.pal"
-	assert_table_length 8 * 5 + 4 ; morn, day, nite, eve, indoor, water
-
-RoofPals:
-	table_width COLOR_SIZE * 2 * 3
-INCLUDE "gfx/tilesets/roofs.pal"
-	assert_table_length NUM_MAP_GROUPS + 1
-
-OvercastRoofPals:
-	table_width COLOR_SIZE * 2 * 3
-INCLUDE "gfx/tilesets/roofs_overcast.pal"
-	assert_table_length NUM_MAP_GROUPS + 1
 
 INCLUDE "data/pokemon/palettes.asm"
 
